@@ -120,3 +120,33 @@ func TestModuleCatalogExposesEpicGroups(t *testing.T) {
 		t.Fatalf("expected module catalog to return deep copy")
 	}
 }
+
+func TestModuleBlueprintCatalog(t *testing.T) {
+	ctx := context.Background()
+	svc := usecase.New(adapter.NewMemoryFHIRClient(), adapter.NewMemoryHL7Publisher(), adapter.NewMemoryAuditSink())
+	blueprints := svc.ModuleBlueprintCatalog(ctx)
+	if len(blueprints[domain.ModuleCategoryClinical]) == 0 {
+		t.Fatalf("expected clinical blueprints")
+	}
+	first := blueprints[domain.ModuleCategoryClinical][0]
+	first.Entities[0].Name = "mutated"
+	fresh := svc.ModuleBlueprintCatalog(ctx)
+	if fresh[domain.ModuleCategoryClinical][0].Entities[0].Name == "mutated" {
+		t.Fatalf("expected deep copy from blueprint catalog")
+	}
+}
+
+func TestModuleBlueprintLookup(t *testing.T) {
+	ctx := context.Background()
+	svc := usecase.New(adapter.NewMemoryFHIRClient(), adapter.NewMemoryHL7Publisher(), adapter.NewMemoryAuditSink())
+	blueprint, ok := svc.ModuleBlueprint(ctx, "willow")
+	if !ok {
+		t.Fatalf("expected willow blueprint available")
+	}
+	if len(blueprint.Entities) == 0 || len(blueprint.Services) == 0 {
+		t.Fatalf("expected blueprint to include entities and services")
+	}
+	if _, ok := svc.ModuleBlueprint(ctx, "unknown"); ok {
+		t.Fatalf("expected missing blueprint to return false")
+	}
+}

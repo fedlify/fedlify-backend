@@ -51,6 +51,52 @@ message ListObservationsResponse {
   repeated Observation observations = 1;
 }
 
+message ModuleEntity {
+  string name = 1;
+  string description = 2;
+  repeated string fhir_resources = 3;
+  repeated string hl7_segments = 4;
+  repeated string roles = 5;
+  repeated string data_sources = 6;
+}
+
+message ModuleService {
+  string name = 1;
+  string description = 2;
+  repeated string operations = 3;
+  repeated string inputs = 4;
+  repeated string outputs = 5;
+  repeated string related_entities = 6;
+  repeated string standards = 7;
+  repeated string event_topics = 8;
+}
+
+message ModuleBlueprint {
+  string category = 1;
+  string key = 2;
+  string name = 3;
+  string summary = 4;
+  repeated string capabilities = 5;
+  repeated string fedlify_services = 6;
+  repeated string epic_references = 7;
+  repeated ModuleEntity entities = 8;
+  repeated ModuleService services = 9;
+}
+
+message GetModuleBlueprintRequest {
+  string key = 1;
+}
+
+message GetModuleBlueprintResponse {
+  ModuleBlueprint blueprint = 1;
+}
+
+message ListModuleBlueprintsRequest {}
+
+message ListModuleBlueprintsResponse {
+  repeated ModuleBlueprint blueprints = 1;
+}
+
 service EHRService {
   rpc CreatePatient(CreatePatientRequest) returns (FHIRResource) {
     option (google.api.http) = {
@@ -81,6 +127,18 @@ service EHRService {
   rpc ListObservations(ListObservationsRequest) returns (ListObservationsResponse) {
     option (google.api.http) = {
       get: "/v1/ehr/observations"
+    };
+  }
+
+  rpc GetModuleBlueprint(GetModuleBlueprintRequest) returns (GetModuleBlueprintResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/modules/{key}"
+    };
+  }
+
+  rpc ListModuleBlueprints(ListModuleBlueprintsRequest) returns (ListModuleBlueprintsResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/modules"
     };
   }
 }

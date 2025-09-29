@@ -121,6 +121,18 @@ func (s *Service) ListObservations(ctx context.Context, actor domain.Role, patie
 	return observations, err
 }
 
+// ModuleBlueprintCatalog returns seeded module blueprints with entity/service projections.
+func (s *Service) ModuleBlueprintCatalog(ctx context.Context) domain.ModuleBlueprintCatalog {
+	_ = ctx
+	return domain.DefaultModuleBlueprintCatalog()
+}
+
+// ModuleBlueprint returns a single module blueprint by key when available.
+func (s *Service) ModuleBlueprint(ctx context.Context, key string) (domain.ModuleBlueprint, bool) {
+	_ = ctx
+	return domain.DefaultModuleBlueprintCatalog().FindByKey(key)
+}
+
 // ModuleCatalog returns the Epic-style module catalog used to map future service boundaries.
 func (s *Service) ModuleCatalog(ctx context.Context) domain.ModuleCatalog {
 	_ = ctx

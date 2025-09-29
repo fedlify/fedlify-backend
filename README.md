@@ -143,6 +143,10 @@ The `ehr` service now exposes a typed module catalog that mirrors the Epic group
 - the Fedlify microservices that should implement the feature set (e.g., `ehr`, `analytics`, `revenue`, `gateway`), and
 - the core capabilities that engineering teams must deliver.
 
+In addition to the catalog, the EHR service exposes detailed module blueprints that capture the FHIR resources, HL7 segments,
+operational data stores, and service operations required to implement each module. These blueprints help downstream teams map
+entity ownership, integration contracts, and event topics before they formalize new microservices.
+
 The catalog covers clinical, patient engagement, analytics, revenue-cycle, interoperability, and mobility/specialty domains so feature teams can quickly identify service boundaries. Consumers call the EHR use case’s `ModuleCatalog` helper to retrieve a deep-copied map that is safe to mutate for planning sessions or scaffolding generators.
 
 ## CI/CD
