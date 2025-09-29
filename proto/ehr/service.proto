@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package fedlify.ehr.v1;
+
+option go_package = "github.com/fedlify/fedlify-backend/gen/go/ehr/v1;ehrv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+message FHIRResource {
+  string id = 1;
+  string resource_type = 2;
+  string json = 3;
+}
+
+message Observation {
+  string id = 1;
+  string patient_id = 2;
+  string code = 3;
+  string value = 4;
+  string unit = 5;
+  string performer_id = 6;
+  string effective_time = 7;
+}
+
+message CreatePatientRequest {
+  string json = 1;
+}
+
+message GetPatientRequest {
+  string id = 1;
+}
+
+message SearchPatientsRequest {
+  string query = 1;
+}
+
+message SearchPatientsResponse {
+  repeated FHIRResource patients = 1;
+}
+
+message RecordObservationRequest {
+  Observation observation = 1;
+}
+
+message ListObservationsRequest {
+  string patient_id = 1;
+}
+
+message ListObservationsResponse {
+  repeated Observation observations = 1;
+}
+
+service EHRService {
+  rpc CreatePatient(CreatePatientRequest) returns (FHIRResource) {
+    option (google.api.http) = {
+      post: "/v1/ehr/patients"
+      body: "*"
+    };
+  }
+
+  rpc GetPatient(GetPatientRequest) returns (FHIRResource) {
+    option (google.api.http) = {
+      get: "/v1/ehr/patients/{id}"
+    };
+  }
+
+  rpc SearchPatients(SearchPatientsRequest) returns (SearchPatientsResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/patients"
+    };
+  }
+
+  rpc RecordObservation(RecordObservationRequest) returns (.google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/v1/ehr/observations"
+      body: "*"
+    };
+  }
+
+  rpc ListObservations(ListObservationsRequest) returns (ListObservationsResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/observations"
+    };
+  }
+}

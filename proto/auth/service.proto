@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package fedlify.auth.v1;
+
+option go_package = "github.com/fedlify/fedlify-backend/gen/go/auth/v1;authv1";
+
+import "google/api/annotations.proto";
+import "common/types.proto";
+
+message LoginURLRequest {
+  string redirect_uri = 1;
+  string code_challenge = 2;
+}
+
+message LoginURLResponse {
+  string url = 1;
+}
+
+message OAuthCallbackRequest {
+  string state = 1;
+  string code = 2;
+}
+
+message TokenPair {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 expires_in = 3;
+}
+
+message UserProfile {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  string avatar = 4;
+  string provider = 5;
+}
+
+message WhoAmIResponse {
+  UserProfile user = 1;
+}
+
+service AuthService {
+  rpc LoginURL(LoginURLRequest) returns (LoginURLResponse) {
+    option (google.api.http) = {
+      get: "/v1/auth/login"
+    };
+  }
+
+  rpc OAuthCallback(OAuthCallbackRequest) returns (TokenPair) {
+    option (google.api.http) = {
+      post: "/v1/auth/callback"
+      body: "*"
+    };
+  }
+
+  rpc WhoAmI(fedlify.common.v1.Empty) returns (WhoAmIResponse) {
+    option (google.api.http) = {
+      get: "/v1/auth/me"
+    };
+  }
+}

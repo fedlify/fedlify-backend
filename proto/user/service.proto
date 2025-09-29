@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package fedlify.user.v1;
+
+option go_package = "github.com/fedlify/fedlify-backend/gen/go/user/v1;userv1";
+
+import "google/api/annotations.proto";
+import "common/types.proto";
+
+message UpdateProfileRequest {
+  string name = 1;
+  string avatar = 2;
+}
+
+message UserResponse {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  string avatar = 4;
+  string provider = 5;
+  string created_at = 6;
+}
+
+message ListUsersResponse {
+  repeated UserResponse users = 1;
+}
+
+service UserService {
+  rpc UpdateProfile(UpdateProfileRequest) returns (UserResponse) {
+    option (google.api.http) = {
+      patch: "/v1/users/me"
+      body: "*"
+    };
+  }
+
+  rpc ListUsers(fedlify.common.v1.Pagination) returns (ListUsersResponse) {
+    option (google.api.http) = {
+      get: "/v1/users"
+    };
+  }
+}
