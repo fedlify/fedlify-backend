@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package fedlify.nvflare.v1;
+
+option go_package = "github.com/fedlify/fedlify-backend/gen/go/nvflare/v1;nvflarev1";
+
+import "google/api/annotations.proto";
+import "common/types.proto";
+
+message GenerateArtifactRequest {
+  string project_id = 1;
+  repeated string model_ids = 2;
+}
+
+message ArtifactFile {
+  string path = 1;
+  string checksum = 2;
+}
+
+message ArtifactManifest {
+  string artifact_id = 1;
+  string project_id = 2;
+  string version = 3;
+  string s3_uri = 4;
+  repeated ArtifactFile files = 5;
+}
+
+message GenerateArtifactResponse {
+  ArtifactManifest manifest = 1;
+}
+
+message ListArtifactsResponse {
+  repeated ArtifactManifest artifacts = 1;
+}
+
+service NVFlareService {
+  rpc GenerateArtifact(GenerateArtifactRequest) returns (GenerateArtifactResponse) {
+    option (google.api.http) = {
+      post: "/v1/nvflare/artifacts"
+      body: "*"
+    };
+  }
+
+  rpc GetArtifact(fedlify.common.v1.IdRequest) returns (ArtifactManifest) {
+    option (google.api.http) = {
+      get: "/v1/nvflare/artifacts/{id}"
+    };
+  }
+
+  rpc ListArtifacts(fedlify.common.v1.Pagination) returns (ListArtifactsResponse) {
+    option (google.api.http) = {
+      get: "/v1/nvflare/artifacts"
+    };
+  }
+}

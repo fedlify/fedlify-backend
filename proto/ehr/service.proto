@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package fedlify.ehr.v1;
+
+option go_package = "github.com/fedlify/fedlify-backend/gen/go/ehr/v1;ehrv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+message FHIRResource {
+  string id = 1;
+  string resource_type = 2;
+  string json = 3;
+}
+
+message Observation {
+  string id = 1;
+  string patient_id = 2;
+  string code = 3;
+  string value = 4;
+  string unit = 5;
+  string performer_id = 6;
+  string effective_time = 7;
+}
+
+message CreatePatientRequest {
+  string json = 1;
+}
+
+message GetPatientRequest {
+  string id = 1;
+}
+
+message SearchPatientsRequest {
+  string query = 1;
+}
+
+message SearchPatientsResponse {
+  repeated FHIRResource patients = 1;
+}
+
+message RecordObservationRequest {
+  Observation observation = 1;
+}
+
+message ListObservationsRequest {
+  string patient_id = 1;
+}
+
+message ListObservationsResponse {
+  repeated Observation observations = 1;
+}
+
+message ModuleEntity {
+  string name = 1;
+  string description = 2;
+  repeated string fhir_resources = 3;
+  repeated string hl7_segments = 4;
+  repeated string roles = 5;
+  repeated string data_sources = 6;
+}
+
+message ModuleService {
+  string name = 1;
+  string description = 2;
+  repeated string operations = 3;
+  repeated string inputs = 4;
+  repeated string outputs = 5;
+  repeated string related_entities = 6;
+  repeated string standards = 7;
+  repeated string event_topics = 8;
+}
+
+message ModuleBlueprint {
+  string category = 1;
+  string key = 2;
+  string name = 3;
+  string summary = 4;
+  repeated string capabilities = 5;
+  repeated string fedlify_services = 6;
+  repeated string epic_references = 7;
+  repeated ModuleEntity entities = 8;
+  repeated ModuleService services = 9;
+}
+
+message GetModuleBlueprintRequest {
+  string key = 1;
+}
+
+message GetModuleBlueprintResponse {
+  ModuleBlueprint blueprint = 1;
+}
+
+message ListModuleBlueprintsRequest {}
+
+message ListModuleBlueprintsResponse {
+  repeated ModuleBlueprint blueprints = 1;
+}
+
+service EHRService {
+  rpc CreatePatient(CreatePatientRequest) returns (FHIRResource) {
+    option (google.api.http) = {
+      post: "/v1/ehr/patients"
+      body: "*"
+    };
+  }
+
+  rpc GetPatient(GetPatientRequest) returns (FHIRResource) {
+    option (google.api.http) = {
+      get: "/v1/ehr/patients/{id}"
+    };
+  }
+
+  rpc SearchPatients(SearchPatientsRequest) returns (SearchPatientsResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/patients"
+    };
+  }
+
+  rpc RecordObservation(RecordObservationRequest) returns (.google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/v1/ehr/observations"
+      body: "*"
+    };
+  }
+
+  rpc ListObservations(ListObservationsRequest) returns (ListObservationsResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/observations"
+    };
+  }
+
+  rpc GetModuleBlueprint(GetModuleBlueprintRequest) returns (GetModuleBlueprintResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/modules/{key}"
+    };
+  }
+
+  rpc ListModuleBlueprints(ListModuleBlueprintsRequest) returns (ListModuleBlueprintsResponse) {
+    option (google.api.http) = {
+      get: "/v1/ehr/modules"
+    };
+  }
+}

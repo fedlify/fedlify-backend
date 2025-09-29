@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package fedlify.project.v1;
+
+option go_package = "github.com/fedlify/fedlify-backend/gen/go/project/v1;projectv1";
+
+import "google/api/annotations.proto";
+import "common/types.proto";
+
+message Project {
+  string id = 1;
+  string owner_id = 2;
+  string name = 3;
+  string description = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+message CreateProjectRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message ProjectResponse {
+  Project project = 1;
+}
+
+message InvitePeerRequest {
+  string project_id = 1;
+  string email = 2;
+  string role = 3;
+}
+
+message Peer {
+  string id = 1;
+  string project_id = 2;
+  string user_id = 3;
+  string site_name = 4;
+  string status = 5;
+}
+
+message RoleRequest {
+  string id = 1;
+  string project_id = 2;
+  string peer_id = 3;
+  string role = 4;
+  int32 ram_gb = 5;
+  int32 gpu_count = 6;
+  string gpu_model = 7;
+  string status = 8;
+  string notes = 9;
+}
+
+message RequestRoleRequest {
+  string project_id = 1;
+  string role = 2;
+  string site_name = 3;
+  int32 ram_gb = 4;
+  int32 gpu_count = 5;
+  string gpu_model = 6;
+  string notes = 7;
+}
+
+message ApproveRoleRequest {
+  string project_id = 1;
+  string role_request_id = 2;
+  bool approve = 3;
+  string notes = 4;
+}
+
+message ListProjectsResponse {
+  repeated Project projects = 1;
+}
+
+message ListRoleRequestsResponse {
+  repeated RoleRequest role_requests = 1;
+}
+
+service ProjectService {
+  rpc CreateProject(CreateProjectRequest) returns (ProjectResponse) {
+    option (google.api.http) = {
+      post: "/v1/projects"
+      body: "*"
+    };
+  }
+
+  rpc InvitePeer(InvitePeerRequest) returns (ProjectResponse) {
+    option (google.api.http) = {
+      post: "/v1/projects/{project_id}/peers"
+      body: "*"
+    };
+  }
+
+  rpc RequestRole(RequestRoleRequest) returns (ProjectResponse) {
+    option (google.api.http) = {
+      post: "/v1/projects/{project_id}/roles"
+      body: "*"
+    };
+  }
+
+  rpc ApproveRole(ApproveRoleRequest) returns (ProjectResponse) {
+    option (google.api.http) = {
+      post: "/v1/projects/{project_id}/roles/{role_request_id}:decision"
+      body: "*"
+    };
+  }
+
+  rpc ListProjects(fedlify.common.v1.Pagination) returns (ListProjectsResponse) {
+    option (google.api.http) = {
+      get: "/v1/projects"
+    };
+  }
+
+  rpc ListRoleRequests(fedlify.common.v1.Pagination) returns (ListRoleRequestsResponse) {
+    option (google.api.http) = {
+      get: "/v1/projects/roles"
+    };
+  }
+}

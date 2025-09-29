@@ -1,0 +1,19 @@
+name: fedavg
+version: 1
+participants:
+  - role: admin
+    endpoint: {{ .AdminEndpoint }}
+  - role: client
+    sites:
+      {{- range .Clients }}
+      - name: {{ .SiteName }}
+        resources:
+          gpu: {{ .GPUCount }}
+          ram_gb: {{ .RAMGB }}
+      {{- end }}
+models:
+  {{- range .Models }}
+  - name: {{ .Name }}
+    version: {{ .Version }}
+    requirements: {{ .Requirements }}
+  {{- end }}

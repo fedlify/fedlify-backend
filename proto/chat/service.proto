@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package fedlify.chat.v1;
+
+option go_package = "github.com/fedlify/fedlify-backend/gen/go/chat/v1;chatv1";
+
+import "google/api/annotations.proto";
+import "common/types.proto";
+
+message ChatMessage {
+  string id = 1;
+  string room_id = 2;
+  string sender_id = 3;
+  string type = 4;
+  string text = 5;
+  string file_uri = 6;
+  string meta_json = 7;
+  string created_at = 8;
+}
+
+message StreamRequest {
+  string room_id = 1;
+}
+
+message StreamResponse {
+  ChatMessage message = 1;
+  string presence_event = 2;
+}
+
+message SendMessageRequest {
+  string room_id = 1;
+  string type = 2;
+  string text = 3;
+  string file_uri = 4;
+}
+
+message ListMessagesResponse {
+  repeated ChatMessage messages = 1;
+}
+
+message PresignUploadRequest {
+  string room_id = 1;
+  string filename = 2;
+  string content_type = 3;
+}
+
+message PresignUploadResponse {
+  string upload_url = 1;
+  string download_url = 2;
+  string key = 3;
+}
+
+service ChatService {
+  rpc Stream(stream StreamRequest) returns (stream StreamResponse);
+
+  rpc SendMessage(SendMessageRequest) returns (ChatMessage) {
+    option (google.api.http) = {
+      post: "/v1/chat/{room_id}/messages"
+      body: "*"
+    };
+  }
+
+  rpc ListMessages(fedlify.common.v1.Pagination) returns (ListMessagesResponse) {
+    option (google.api.http) = {
+      get: "/v1/chat/messages"
+    };
+  }
+
+  rpc PresignUpload(PresignUploadRequest) returns (PresignUploadResponse) {
+    option (google.api.http) = {
+      post: "/v1/chat/uploads"
+      body: "*"
+    };
+  }
+}
